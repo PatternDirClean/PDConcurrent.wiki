@@ -1,0 +1,66 @@
+# PDConcurrent
+
+![JDK 13](https://img.shields.io/badge/JDK-13-green.svg "SDK")
+![Apache 2](https://img.shields.io/badge/license-Apache%202-blue.svg "License")
+
+-------------------------------------------------------------------------------
+
+## 简介
+
+轻量级并发管理工具，可让开发人员省去处理并发的一些细节。
+
+使用接口将运行的代码插入并发域中，并发域的管理由工具进行。
+
+## 使用
+
+请导入其 `jar` 文件,文件在 **发行版** 或项目的 **jar** 文件夹下可以找到。
+
+**发行版中可以看到全部版本<br/>项目下的 jar 文件夹是当前最新的每夜版**
+
+接着根据自己的环境进行导入
+> 具体导入方法请 百度 或者 Google
+
+### 示例
+对应传统锁的用法
+```java
+public class Main {
+     // 锁对象
+     private final SyLock LOCK = new ObjLock();
+
+     void main(String[] args) {
+
+         // 使用
+         LOCK.read(() -> System.out.println("asd"));
+
+         //  不使用
+         synchronized ( LOCK ){
+             System.out.println("asd");
+         }
+
+     }
+}
+```
+
+### 说明
+
+带 `try` 前缀的既可以在接口中拋异常的方法，但是第一个参数要传入抛出的异常的 `Class`。
+
+所有接口均可有返回数据以及无返回，接口名称相同。根据接口代码是否有返回进行隐式转化。
+
+以下方法仅在使用读写锁的时候会有读写域区别，其他管理方法均无区别。
+但还是建议区分好。
+
+`read()` & `tryread()` 申请读取锁
+
+`write()` & `trywrite()` 申请写入锁
+
+**不同的锁类型还会有内部的专有方法**
+
+### 锁
+目前一共就三个锁
+
+- [ObjLock](ObjLock?sort_id=2054753)
+- [ReLock](ReLock?sort_id=2054757)
+- [RWLock](RWLock?sort_id=2054758)
+
+均可通过 `SyLock.new[ 对应的锁类名 ]()` 获取实例，也可以直接 `new`
