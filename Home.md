@@ -43,7 +43,7 @@ public class Main {
 
 ### 说明
 
-带 `try` 前缀的既可以在接口中拋异常的方法，但是第一个参数要传入抛出的异常的 `Class`。
+带 `try` 前缀的为可以在接口中拋异常的方法，但是第一个参数要传入抛出的异常的 `Class`。
 
 所有接口均可有返回数据以及无返回，接口名称相同。根据接口代码是否有返回进行隐式转化。
 
@@ -64,3 +64,9 @@ public class Main {
 - [RWLock](RWLock?sort_id=2054758)
 
 均可通过 `SyLock.new[ 对应的锁类名 ]()` 获取实例，也可以直接 `new`
+
+例如
+
+`SyLock.newObjLock()`
+
+`new ObjLock()`
