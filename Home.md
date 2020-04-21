@@ -27,7 +27,7 @@ public class Main {
      // 锁对象
      private final SyLock LOCK = new ObjLock();
 
-     void main(String[] args) {
+     public static void main(String[] args) {
 
          // 使用
          LOCK.read(() -> System.out.println("asd"));
@@ -38,6 +38,35 @@ public class Main {
          }
 
      }
+}
+```
+try** 类型用法，如传入后面的两个参数 [catch 块代码和 finally 块代码] 将不会抛出异常
+```java
+public class Main {
+    // 锁对象
+    private final SyLock LOCK = new ObjLock();
+
+    public static
+    void main(String[] args) {
+
+        // 使用
+        LOCK.tryread(IOException.class, () -> {
+            System.out.println("asd");
+            throw new IOException();
+        }, Throwable::printStackTrace, () -> {});
+
+        //  不使用
+        try {
+            synchronized ( LOCK ){
+                System.out.println("asd");
+                throw new IOException();
+            }
+        } catch ( IOException e ) {
+            e.printStackTrace();
+        } finally {
+        }
+
+    }
 }
 ```
 
