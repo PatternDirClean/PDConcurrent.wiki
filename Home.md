@@ -96,6 +96,6 @@ public class Main {
 
 例如
 
-`SyLock.newObjLock()`
+`SyLock sy = SyLock.newObjLock()`
 
-`new ObjLock()`
+`SyLock sy = new ObjLock()`
