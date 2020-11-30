@@ -1,13 +1,6 @@
 <p align="center">
 <img src="https://images.gitee.com/uploads/images/2020/1022/231243_f2ae30da_2071767.png" width="229" height="210" alt="Icon"/>
 
-# PDConcurrent
-
-![JDK 14](https://img.shields.io/badge/JDK-14-green.svg "SDK")
-![Apache 2](https://img.shields.io/badge/license-Apache%202-blue.svg "License")
-
--------------------------------------------------------------------------------
-
 ## 简介
 
 轻量级，高可靠，基于接口代码插入和 java 原生并发管理实现的 java 并发管理工具，可让开发人员省去处理并发的一些细节。
