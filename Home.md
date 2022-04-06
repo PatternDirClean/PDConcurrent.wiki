@@ -1,14 +1,6 @@
 <p align="center">
 <img src="https://images.gitee.com/uploads/images/2020/1022/231243_f2ae30da_2071767.png" width="229" height="210" alt="Icon"/>
 
-## 简介
-
-轻量级，高可靠，基于接口代码插入和 java 原生并发管理实现的 java 并发管理工具，可让开发人员省去处理并发的一些细节。
-
-接口统一采用读写锁规范，可使用接口中不同的工厂方法，构造内部使用不同并发实现的管理工具。
-
-使用接口将运行的代码传入并发域中，可通过接口抛出异常与返回数据，亦可将 try 块中的代码通过接口的方式插入并发域中的 try 块中。
-
 ## 使用
 
 请导入其 `jar` 文件,文件在 **发行版** 或项目的 **jar** 文件夹下可以找到。
@@ -18,7 +10,54 @@
 接着根据自己的环境进行导入
 > 具体导入方法请 百度 或者 Google
 
-### 示例
+### 快速使用示例
+
+```java
+// 尝试申请读锁
+SyLock.newObjLock().read(() -> {
+    // 并发域代码内容
+    [return null;]? // 可选择是否返回
+});
+
+// 尝试申请写锁
+SyLock.newObjLock().write(() -> {
+    [return null;]?
+});
+```
+
+以上即为核心用法，将需要并发处理的代码通过一个 `Runnable` 接口包起来。启用并发管理以及停止并发管理部分的的代码由本工具封装，直接通过上述代码的方式传入需要运行的内容即可
+
+### 锁
+目前一共就三个锁
+
+- [ObjLock](ObjLock?sort_id=2054753)
+- [ReLock](ReLock?sort_id=2054757)
+- [RWLock](RWLock?sort_id=2054758)
+
+均可通过 `SyLock.new[ 对应的锁类名 ]()` 获取实例，也可以直接 `new`
+
+例如
+
+`SyLock sy = SyLock.newObjLock()`
+
+`SyLock sy = new ObjLock()`
+
+### 说明
+
+带 `try` 前缀的为可以在接口中拋异常的方法，但是第一个参数要传入抛出的异常的 `Class`。
+
+所有接口均可有返回数据以及无返回，接口名称相同。根据接口代码是否有返回进行隐式转化。
+
+以下方法仅在使用读写锁的时候会有读写域区别，其他管理方法均无区别。
+但还是建议区分好。
+
+`read()` & `tryread()` 申请读取锁
+
+`write()` & `trywrite()` 申请写入锁
+
+**不同的锁类型还会有内部的专有方法**
+
+### 对比示例
 对应传统锁的用法
 ```java
 public class Main {
@@ -28,7 +67,9 @@ public class Main {
      public static void main(String[] args) {
 
          // 使用
-         LOCK.read(() -> System.out.println("asd"));
+         LOCK.read(() -> {
+             System.out.println("asd");
+         });
 
          //  不使用
          synchronized ( LOCK ){
@@ -51,7 +92,9 @@ public class Main {
         LOCK.tryread(IOException.class, () -> {
             System.out.println("asd");
             throw new IOException();
-        }, Throwable::printStackTrace, () -> {});
+        },  e -> {
+            e.printStackTrace();
+        }, () -> {});
 
         //  不使用
         try {
@@ -67,33 +110,3 @@ public class Main {
     }
 }
 ```
-
-### 说明
-
-带 `try` 前缀的为可以在接口中拋异常的方法，但是第一个参数要传入抛出的异常的 `Class`。
-
-所有接口均可有返回数据以及无返回，接口名称相同。根据接口代码是否有返回进行隐式转化。
-
-以下方法仅在使用读写锁的时候会有读写域区别，其他管理方法均无区别。
-但还是建议区分好。
-
-`read()` & `tryread()` 申请读取锁
-
-`write()` & `trywrite()` 申请写入锁
-
-**不同的锁类型还会有内部的专有方法**
-
-### 锁
-目前一共就三个锁
-
-- [ObjLock](ObjLock?sort_id=2054753)
-- [ReLock](ReLock?sort_id=2054757)
-- [RWLock](RWLock?sort_id=2054758)
-
-均可通过 `SyLock.new[ 对应的锁类名 ]()` 获取实例，也可以直接 `new`
-
-例如
-
-`SyLock sy = SyLock.newObjLock()`
-
-`SyLock sy = new ObjLock()`
