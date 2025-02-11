@@ -1,6 +1,2 @@
 - [快速使用](https://github.com/PatternDirClean/PDConcurrent/wiki)
 - [进阶用法](https://github.com/PatternDirClean/PDConcurrent/wiki/%E8%BF%9B%E9%98%B6%E7%94%A8%E6%B3%95)
-- 锁
-  - [ObjLock](https://github.com/PatternDirClean/PDConcurrent/wiki/ObjLock)
-  - [ReLock](https://github.com/PatternDirClean/PDConcurrent/wiki/ReLock)
-  - [RWLock](https://github.com/PatternDirClean/PDConcurrent/wiki/RWLock)
