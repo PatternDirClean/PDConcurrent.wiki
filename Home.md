@@ -5,8 +5,6 @@
 
 请导入其 `jar` 文件,文件在 **发行版** 或项目的 **jar** 文件夹下可以找到。
 
-其中 ` PDConcurrent_all.jar` 是包含了源码的包
-
 **发行版中可以看到全部版本<br/>项目下的 jar 文件夹是当前最新的每夜版**
 
 接着根据自己的环境进行导入
@@ -15,28 +13,37 @@
 ### 快速使用示例
 
 ```java
-// 尝试申请读锁
-SyLock.newObjLock().read(() -> {
+public final SyLock lock = new ObjLock();
+public static void main(String[] args) {
+  // 尝试申请读锁
+  lock.read(() -> {
     // 并发域代码内容
     [return null;]? // 可选择是否返回
-});
+  });
 
-// 尝试申请写锁
-SyLock.newObjLock().write(() -> {
-    [return null;]?
-});
+  // 尝试申请写锁
+  lock.write(() -> {
+    // 并发域代码内容
+    [return null;]? // 可选择是否返回
+  });
+}}
 ```
 
-以上即为核心用法，将需要并发处理的代码通过一个 `Runnable` 接口包起来。启用并发管理以及停止并发管理部分的的代码由本工具封装，直接通过上述代码的方式传入需要运行的内容即可
+以上即为核心用法，将需要并发处理的代码通过一个`tryRunnable`接口包起来。
+
+启用并发管理以及停止并发管理部分的的代码由本工具封装，直接通过上述代码的方式传入需要运行的内容即可
+
+> 本工具对java的一些标准接口入`Runnable`进行了可以抛出异常的封装，具体均表现为带有`try`开头
 
 ### 锁
 目前一共就三个锁
+- ObjLock
+- ReLock
+- RWLock
 
-- [ObjLock](ObjLock?sort_id=2054753)
-- [ReLock](ReLock?sort_id=2054757)
-- [RWLock](RWLock?sort_id=2054758)
+均可通过`SyLock.new[对应的锁类名]()`获取实例，也可以直接通过`new`创建
 
-均可通过 `SyLock.new[ 对应的锁类名 ]()` 获取实例，也可以直接 `new`
+可到[进阶用法](./进阶用法)中查看更详细的内容
 
 例如
 
@@ -46,7 +53,7 @@ SyLock.newObjLock().write(() -> {
 
 ### 说明
 
-带 `try` 前缀的为可以在接口中拋异常的方法，但是第一个参数要传入抛出的异常的 `Class`。
+带`try`前缀的为可以在接口中拋异常的方法，可通过传入对应回调处理异常，以及进行扫尾
 
 所有接口均可有返回数据以及无返回，接口名称相同。根据接口代码是否有返回进行隐式转化。
 
@@ -65,19 +72,15 @@ SyLock.newObjLock().write(() -> {
 public class Main {
      // 锁对象
      private final SyLock LOCK = new ObjLock();
-
      public static void main(String[] args) {
-
          // 使用
          LOCK.read(() -> {
              System.out.println("asd");
          });
-
          //  不使用
          synchronized ( LOCK ){
              System.out.println("asd");
          }
-
      }
 }
 ```
@@ -86,27 +89,28 @@ try** 类型用法，如传入后面的两个参数 [catch 块代码和 finally 
 public class Main {
     // 锁对象
     private final SyLock LOCK = new ObjLock();
-
     public static
     void main(String[] args) {
-
         // 使用
-        LOCK.tryread(IOException.class, () -> {
+        LOCK.tryread(() -> {
             System.out.println("asd");
             throw new IOException();
         },  e -> {
             e.printStackTrace();
-        }, () -> {});
+        }, () -> {
+            System.out.println("finally");
+        });
 
         //  不使用
-        try {
-            synchronized ( LOCK ){
+        synchronized ( LOCK ){
+            try {
                 System.out.println("asd");
                 throw new IOException();
+            } catch ( IOException e ) {
+                e.printStackTrace();
+            } finally {
+                System.out.println("finally");
             }
-        } catch ( IOException e ) {
-            e.printStackTrace();
-        } finally {
         }
 
     }
