@@ -1,5 +1,6 @@
 <p align="center">
 <img src="https://images.gitee.com/uploads/images/2020/1022/231243_f2ae30da_2071767.png" width="229" height="210" alt="Icon"/>
+</p>
 
 ## 使用
 
@@ -8,7 +9,7 @@
 **发行版中可以看到全部版本<br/>项目下的 jar 文件夹是当前最新的每夜版**
 
 接着根据自己的环境进行导入
-> 具体导入方法请 百度 或者 Google
+> 具体导入方法请查 百度 或者 咕噜咕噜
 
 ### 快速使用示例
 
@@ -18,13 +19,13 @@ public static void main(String[] args) {
   // 尝试申请读锁
   lock.read(() -> {
     // 并发域代码内容
-    [return null;]? // 可选择是否返回
+    return null; // 可选择是否返回
   });
 
   // 尝试申请写锁
   lock.write(() -> {
     // 并发域代码内容
-    [return null;]? // 可选择是否返回
+    return null; // 可选择是否返回
   });
 }}
 ```
@@ -53,16 +54,16 @@ public static void main(String[] args) {
 
 ### 说明
 
-带`try`前缀的为可以在接口中拋异常的方法，可通过传入对应回调处理异常，以及进行扫尾
+带`try`前缀的为尝试获取锁的实现，这意味着不一定能成功获取到锁，但也意味着不需要等待。
 
-所有接口均可有返回数据以及无返回，接口名称相同。根据接口代码是否有返回进行隐式转化。
+所有接口均可有返回数据以及无返回，也有可抛异常的变体。
 
 以下方法仅在使用读写锁的时候会有读写域区别，其他管理方法均无区别。
 但还是建议区分好。
 
-`read()` & `tryread()` 申请读取锁
+`read()` & `tryread()` 使用读锁
 
-`write()` & `trywrite()` 申请写入锁
+`write()` & `trywrite()` 使用写锁
 
 **不同的锁类型还会有内部的专有方法**
 
@@ -84,7 +85,7 @@ public class Main {
      }
 }
 ```
-try** 类型用法，如传入后面的两个参数 [catch 块代码和 finally 块代码] 将不会抛出异常
+try*** 类型用法，回调中会传入一个参数，代表是否获得锁
 ```java
 public class Main {
     // 锁对象
@@ -92,9 +93,12 @@ public class Main {
     public static
     void main(String[] args) {
         // 使用
-        LOCK.tryread(() -> {
-            System.out.println("asd");
-            throw new IOException();
+        LOCK.tryread(b -> {
+            if (b) {
+              // 成功获得锁
+            } else {
+              // 没有获得锁
+            }
         },  e -> {
             e.printStackTrace();
         }, () -> {
@@ -105,7 +109,6 @@ public class Main {
         synchronized ( LOCK ){
             try {
                 System.out.println("asd");
-                throw new IOException();
             } catch ( IOException e ) {
                 e.printStackTrace();
             } finally {
