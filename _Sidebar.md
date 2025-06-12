@@ -1,2 +1,4 @@
-- [快速使用](https://github.com/PatternDirClean/PDConcurrent/wiki)
-- [进阶用法](https://github.com/PatternDirClean/PDConcurrent/wiki/%E8%BF%9B%E9%98%B6%E7%94%A8%E6%B3%95)
+- [快速使用](./home)
+- 进阶用法
+  - [实现详解](./进阶用法/实现详解)
+  - [通过参数控制锁行为](./进阶用法/通过参数控制锁行为)

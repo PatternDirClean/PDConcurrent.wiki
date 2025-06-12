@@ -1,6 +1,4 @@
-<p align="center">
 <img src="https://images.gitee.com/uploads/images/2020/1022/231243_f2ae30da_2071767.png" width="229" height="210" alt="Icon"/>
-</p>
 
 ## 使用
 
@@ -9,13 +7,15 @@
 **发行版中可以看到全部版本<br/>项目下的 jar 文件夹是当前最新的每夜版**
 
 接着根据自己的环境进行导入
-> 具体导入方法请查 百度 或者 咕噜咕噜
+> 具体导入方法请查 百度 或 google
 
 ### 快速使用示例
 
 ```java
 public final SyLock lock = new ObjLock();
-public static void main(String[] args) {
+
+public static
+void main(String[] args) {
   // 尝试申请读锁
   lock.read(() -> {
     // 并发域代码内容
@@ -27,24 +27,27 @@ public static void main(String[] args) {
     // 并发域代码内容
     return null; // 可选择是否返回
   });
-}}
+}
 ```
 
 以上即为核心用法，将需要并发处理的代码通过一个`tryRunnable`接口包起来。
 
 启用并发管理以及停止并发管理部分的的代码由本工具封装，直接通过上述代码的方式传入需要运行的内容即可
 
-> 本工具对java的一些标准接口入`Runnable`进行了可以抛出异常的封装，具体均表现为带有`try`开头
+> 通过 [PDUtilFunctionExpand](https://github.com/fybug/PDUtilFunctionExpand) 包对java的一些标准函数接口拓展了可以抛出异常的封装，具体均表现为带有
+`try`开头
 
 ### 锁
+
 目前一共就三个锁
+
 - ObjLock
 - ReLock
 - RWLock
 
 均可通过`SyLock.new[对应的锁类名]()`获取实例，也可以直接通过`new`创建
 
-可到[进阶用法](./进阶用法)中查看更详细的内容
+可到[实现详解](./进阶用法/实现详解)中查看更详细的内容
 
 例如
 
@@ -68,54 +71,63 @@ public static void main(String[] args) {
 **不同的锁类型还会有内部的专有方法**
 
 ### 对比示例
+
 对应传统锁的用法
+
 ```java
-public class Main {
-     // 锁对象
-     private final SyLock LOCK = new ObjLock();
-     public static void main(String[] args) {
-         // 使用
-         LOCK.read(() -> {
-             System.out.println("asd");
-         });
-         //  不使用
-         synchronized ( LOCK ){
-             System.out.println("asd");
-         }
-     }
+public
+class Main {
+  // 锁对象
+  private final SyLock LOCK = new ObjLock();
+
+  public static
+  void main(String[] args) {
+    // 使用
+    LOCK.read(() -> {
+      System.out.println("asd");
+    });
+    //  不使用
+    synchronized ( LOCK ){
+      System.out.println("asd");
+    }
+  }
 }
 ```
+
 try*** 类型用法，回调中会传入一个参数，代表是否获得锁
+
 ```java
-public class Main {
-    // 锁对象
-    private final SyLock LOCK = new ObjLock();
-    public static
-    void main(String[] args) {
-        // 使用
-        LOCK.tryread(b -> {
-            if (b) {
-              // 成功获得锁
-            } else {
-              // 没有获得锁
-            }
-        },  e -> {
-            e.printStackTrace();
-        }, () -> {
-            System.out.println("finally");
-        });
+public
+class Main {
+  // 锁对象
+  private final SyLock LOCK = new ObjLock();
 
-        //  不使用
-        synchronized ( LOCK ){
-            try {
-                System.out.println("asd");
-            } catch ( IOException e ) {
-                e.printStackTrace();
-            } finally {
-                System.out.println("finally");
-            }
-        }
+  public static
+  void main(String[] args) {
+    // 使用
+    LOCK.tryread(b -> {
+      if ( b ) {
+        // 成功获得锁
+      } else {
+        // 没有获得锁
+      }
+    }, e -> {
+      e.printStackTrace();
+    }, () -> {
+      System.out.println("finally");
+    });
 
+    //  不使用
+    synchronized ( LOCK ){
+      try {
+        System.out.println("asd");
+      } catch ( IOException e ) {
+        e.printStackTrace();
+      } finally {
+        System.out.println("finally");
+      }
     }
+
+  }
 }
 ```
